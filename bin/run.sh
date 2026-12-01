@@ -81,9 +81,12 @@ if [ "${use_snapshot}" = true ]; then
     # already holds the runner's machine code (see bin/create-dart-snapshot.sh).
     test_output=$(dart --packages=.dart_tool/package_config.json "${premade_path}"/jit/test.snapshot --run-skipped --reporter=compact --color 2>&1)
 else
-    # link prenade assets to speed up testing:
-    mkdir -p "${input_dir}"/.dart_tool/pub/bin/test/
-    find "${premade_path}" -maxdepth 1 -type f -execdir ln -sf "${premade_path}/{}" "${input_dir}/.dart_tool/pub/bin/test/{}" \;
+    # Copy the snapshot of package:test's runner saved at image build, so `dart
+    # test` doesn't compile it again. `dart test` only reuses the snapshot if it
+    # is newer than the project's package_config.json, so we copy the files
+    # without keeping their timestamps.
+    mkdir -p "${input_dir}"/.dart_tool/dartdev/bin/test/bin/
+    cp "${premade_path}"/test/* "${input_dir}/.dart_tool/dartdev/bin/test/bin/"
 
     test_output=$(dart test --run-skipped --reporter=compact --color 2>&1)
 fi
