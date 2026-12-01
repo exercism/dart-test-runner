@@ -1,5 +1,5 @@
 # ---- builder: the full Dart SDK, used to fetch deps and build the test snapshot ----
-FROM dart:3.12 AS builder
+FROM dart:3.14 AS builder
 
 WORKDIR /opt/test-runner
 
@@ -12,22 +12,23 @@ RUN bin/create-dart-snapshot.sh
 
 # `dart test` (JIT) only uses the dartdev / frontend_server / kernel-service snapshots.
 # Drop what it never needs: the other tool snapshots (dart2js, analysis server, web
-# dev compiler, wasm, bytecode, kernel worker, MCP server, tooling daemon, debug
-# service), the sanitizer runtimes, DevTools and the compiler utilities - ~420 MB.
+# dev compiler, wasm, bytecode, kernel worker, tooling daemon, debug service, runtime
+# service), the sanitizer runtimes, DevTools and the compiler utilities - ~470 MB.
 RUN cd /usr/lib/dart/bin && \
     rm -r dartaotruntime_asan dartaotruntime_msan dartaotruntime_tsan \
+          dartcliruntime_asan dartcliruntime_msan dartcliruntime_tsan \
           resources/devtools utils && \
     cd snapshots && \
     rm analysis_server.dart.snapshot analysis_server_aot.dart.snapshot \
        dart2bytecode.dart.snapshot dart2js_aot.dart.snapshot \
        dart2wasm_product.snapshot dartdevc.dart.snapshot dartdevc_aot.dart.snapshot \
        gen_kernel_aot.dart.snapshot kernel_worker_aot.dart.snapshot \
-       dart_mcp_server_aot.dart.snapshot dart_tooling_daemon_aot.dart.snapshot \
-       dds_aot.dart.snapshot
+       dart_tooling_daemon_aot.dart.snapshot dds_aot.dart.snapshot \
+       dart_runtime_service_vm.dart.snapshot dart_runtime_service_vm_aot.dart.snapshot
 
 # ---- final: the shared, pinned Debian 13 (trixie) slim base used by other tracks ----
 # The Dart SDK links only glibc, and the builder image is also trixie based, so the
-# SDK runs here unchanged - no full dart:3.12 needed.
+# SDK runs here unchanged - no full dart:3.14 needed.
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 RUN apt-get update && \

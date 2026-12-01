@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+set -e
 
 # Synopsis:
 # Run a mock test in the 'regular' way to obtain a binary snapshot of the dart version in use.
@@ -21,8 +22,10 @@ dart test --run-skipped
 mkdir -p "${premade_path}/template"
 cp -v pubspec.yaml .dart_tool/package_config.json "${premade_path}/template/"
 
-# save binary, '' to prevent gobling
-mv -v "${mock_test_path}/.dart_tool/pub/bin/test"/* "${premade_path}/"
+# Save the snapshot of package:test's runner that `dart test` compiled for the
+# mock test, with the two files that `dart test` uses to check it is up to date.
+mkdir -p "${premade_path}/test"
+mv -v "${mock_test_path}/.dart_tool/dartdev/bin/test/bin"/* "${premade_path}/test/"
 
 # Save the kernel file that `dart test` compiled for the mock test. It holds
 # package:test and everything it imports, already compiled. `dart test` looks for
@@ -48,7 +51,7 @@ mv -v "${mock_test_path}/.dart_tool/test"/incremental_kernel.* "${premade_path}/
 mkdir -p "${mock_test_path}/.dart_tool/test" "${premade_path}/jit"
 cp "${premade_path}"/kernel/* "${mock_test_path}/.dart_tool/test/"
 dart --snapshot-kind=app-jit --snapshot="${premade_path}/jit/test.snapshot" \
-    "${premade_path}"/test.dart-*.snapshot --run-skipped
+    "${premade_path}"/test/test.dart.snapshot --run-skipped
 
 # remove mock-test and artifacts
 rm "${mock_test_path}" -rf
