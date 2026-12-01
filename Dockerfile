@@ -15,10 +15,10 @@ RUN bin/create-dart-snapshot.sh
 # dev compiler, wasm, bytecode, kernel worker, MCP server, tooling daemon, debug
 # service), the sanitizer runtimes, DevTools and the compiler utilities - ~420 MB.
 RUN cd /usr/lib/dart/bin && \
-    rm -r dartaotruntime_asan dartaotruntime_msan dartaotruntime_tsan \
+    rm -fr dartaotruntime_asan dartaotruntime_msan dartaotruntime_tsan \
           resources/devtools utils && \
     cd snapshots && \
-    rm analysis_server.dart.snapshot analysis_server_aot.dart.snapshot \
+    rm -f analysis_server.dart.snapshot analysis_server_aot.dart.snapshot \
        dart2bytecode.dart.snapshot dart2js_aot.dart.snapshot \
        dart2wasm_product.snapshot dartdevc.dart.snapshot dartdevc_aot.dart.snapshot \
        gen_kernel_aot.dart.snapshot kernel_worker_aot.dart.snapshot \
